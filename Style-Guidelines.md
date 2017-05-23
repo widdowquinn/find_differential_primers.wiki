@@ -1,0 +1,1 @@
+This page describes the style guidelines we'll try to adhere to for `find_differential_primers`.
