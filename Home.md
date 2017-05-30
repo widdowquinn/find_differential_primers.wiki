@@ -5,3 +5,4 @@ These pages describe plans for tool development, and guidelines for style and pr
 * [[Roadmap]]
 * [[Style Guidelines]]
 * [[Continuous Integration and Testing]]
+* [[Emulating PrimerSearch using Bowtie2]]
