@@ -85,6 +85,33 @@ This should tell us whether any input files need to be stitched (with a standard
 pdp.py config <config.tab|json> --fix <config.json>
 ```
 
+### Primer design
+
+The old `find_differential_primers.py` script used the `EMBOSS` `ePrimer3` tool, which has limitations:
+
+* Both `EMBOSS` and `Primer3` are required dependencies
+* The `EMBOSS` tool only works with an outdated version of `Primer3` (v.1.1.4)
+
+We would gain two advantages by allowing a choice of primer design tools: reduced dependency requirements, and flexibility to use updated/alternative design tools. Hence, a command structure such as:
+
+```bash
+pdp.py primers_eprimer3 <config.json> <configout.json> <tool options>
+pdp.py primers_primer3 <config.json> <configout.json> <tool options>
+pdp.py primers_toolX <config.json> <configout.json> <tool options>
+```
+
+where the subcommand defines the tool, or
+
+```bash
+pdp.py primers --tool eprimer3 <config.json> <configout.json> <tool options>
+pdp.py primers --tool primer3 <config.json> <configout.json> <tool options>
+pdp.py primers --tool toolX <config.json> <configout.json> <tool options>
+```
+
+might be considered.
+
+As each tool may produce designed primers in one of a umber of formats, a single reliable interchange format will be used. This will be JSON, again chosen because it is human-readable and readily serialisable.
+
 ## `PDPCollection` and `PDPData` classes
 
 Each analytical/processing step in the pipeline will need to make reference to a central account of input data. For some steps, one or more input file locations will be required; for others metadata such as classifications will also be required. 
@@ -106,7 +133,5 @@ This class will store metadata and locations of datafiles for a single input.
 * `groups`: classifications for the input (`list`)
 * `seqfile`: file with `FASTA` format sequence(s) for this input (path)
 * `regions`: file defining regions to be included/excluded in primer design (path)
-* `primers_eprimer3`: file containing predicted primers in ePrimer3 format (path)
-* `primers_fasta`: file containing predicted primers in FASTA format (path)
-* `primers_json`: file containing predicted primers in JSON format (path)
+* `primers`: file containing predicted primer information in JSON format (path)
 
