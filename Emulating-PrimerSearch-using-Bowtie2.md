@@ -1,13 +1,13 @@
 ## Why emulate PrimerSearch?
 
 The `PrimerSearch` step in the `diagnostic_primers` pipeline is very lengthy. To resolve this, we will be try to emulate the `PrimerSearch` steps using `Bowtie2`. 
-
+***
 ## PrimerSearch and Bowtie2 comparisons
 
 `PrimerSearch` reads in primer pairs from an input file and searches them against DNA sequence(s) specified by the user.
 
 `Bowtie2` aligns sequencing reads to long reference sequences.
-
+***
 ### PrimerSearch notes
 
 `PrimerSearch` will only report "matches" if both primers in the pair have a match in opposite orientations.
@@ -23,6 +23,10 @@ Each primer pair in `PrimerSearch` has a name, and 2 sequences (PrimerA and Prim
     D1S2893 aaaacatcaactctcccctg    ctcaaaccccaataagcctt
     D1S2660 cacacatgcacatgcac       agtgacaccagcaggg
 
+#### Example run
+> `primersearch -seqall (reference_file) -infile (primer_pairs_file) -mismatchpercent (integer, usually 10) -outfile (*.primersearch)`
+***
+
 ### Bowtie2 notes
 
 * Aligns short reads to genomes (50 up to 100 or 1000bp).
@@ -36,6 +40,19 @@ Each primer pair in `PrimerSearch` has a name, and 2 sequences (PrimerA and Prim
 * `Bowtie 2` can use a paired-end alignment -- `Bowtie 2` attempts to find unpaired alignments for each sequence if the pairs do not align in a paired fashion.
 
 * `Bowtie 2` reports a spectrum of mapping qualities
+
+#### Example run 
+
+> #index the reference
+> `bowtie2-build ref_genome.fa IndxRefGen`
+
+> #Align unpaired reads
+> `bowtie2 -x IndxRefGen -U reads_1.fq -S unpaired.sam`> 
+
+> #Align paired end reads (file1 and file2)
+> `bowtie2 -x IndxRefGen -1 reads_1.fq -2 reads_2.fq -S paired_end.sam`
+
+***
 
 ## Adjustments to Bowtie2 to emulate `PrimerSearch`
 
