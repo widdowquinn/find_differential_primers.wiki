@@ -58,12 +58,6 @@ For ease of generation, this may be defined in tab-separated tabular format:
 <identifier>\t<file>\t<classes>
 ```
 
-We want to allow for config file checking with a command such as:
-
-```bash
-pdp.py config <config.tab> --validate 
-```
-
 However, all configuration files used as input to processes in the pipeline must be presented in JSON format. This format was chosen as it is readily serialisable, standardised, and human readable. This is intended to allow easy reconstruction of the Python data object central to the pipeline.
 
 To generate a JSON file for input to the pipeline, we implement a command such as
@@ -76,3 +70,43 @@ that produces a JSON equivalent file which can then be processed to produce the 
 
 * An introduction to JSON: [http://www.json.org/](http://www.json.org/)
 * Python's `json` module (built-in): [https://docs.python.org/3/library/json.html](https://docs.python.org/3/library/json.html)
+
+#### Config file validation and correction
+
+We want to allow for config file checking with a command such as:
+
+```bash
+pdp.py config <config.tab|json> --validate 
+```
+
+This should tell us whether any input files need to be stitched (with a standard spacer), or have ambiguous base symbols replaced with `N`, for use with the third-party pipeline tools. If this is the case, then we want to be able to fix these problems with a command such as:
+
+```bash
+pdp.py config <config.tab|json> --fix <config.json>
+```
+
+## `PDPCollection` and `PDPData` classes
+
+Each analytical/processing step in the pipeline will need to make reference to a central account of input data. For some steps, one or more input file locations will be required; for others metadata such as classifications will also be required. 
+
+This information can accrete during any single run of a pipeline, in that an input might start with only the sequence file and classification being defined, but step-by-step also acquire the locations of primer sequences and regions for amplification. As each new piece of information is acquired, it would be possible to write out a new configuration file, and pick up the analysis again from that point. The `PDPCollection` and `PDPData` classes will manage this data for the pipeline.
+
+The general role of the two classes is:
+
+* `PDPData`: for a single sequence file input, store and manage metadata such as the locations of relevant data files, and provide methods to operate on those files.
+* `PDPCollection`: manage several `PDPData` files and provide methods for configuration file input and output, and overviews on the collection data.
+
+### `PDPData`
+
+This class will store metadata and locations of datafiles for a single input.
+
+#### Attributes
+
+* `name`: unique identifier for the input (`string`)
+* `groups`: classifications for the input (`list`)
+* `seqfile`: file with `FASTA` format sequence(s) for this input (path)
+* `regions`: file defining regions to be included/excluded in primer design (path)
+* `primers_eprimer3`: file containing predicted primers in ePrimer3 format (path)
+* `primers_fasta`: file containing predicted primers in FASTA format (path)
+* `primers_json`: file containing predicted primers in JSON format (path)
+
