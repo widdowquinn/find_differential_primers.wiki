@@ -54,7 +54,7 @@ Each primer pair in `PrimerSearch` has a name, and 2 sequences (PrimerA and Prim
 
 ***
 
-## Adjustments to Bowtie2 to emulate `PrimerSearch`
+## Adjustments to Bowtie2 to emulate PrimerSearch
 
 As `Primersearch` requires 2 primers (PrimerA and PrimerB), `Bowtie2` will require 2 "primers".
 
