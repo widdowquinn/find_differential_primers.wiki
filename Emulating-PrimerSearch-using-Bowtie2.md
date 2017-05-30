@@ -23,6 +23,24 @@ Each primer pair in `PrimerSearch` has a name, and 2 sequences (PrimerA and Prim
     D1S2893 aaaacatcaactctcccctg    ctcaaaccccaataagcctt
     D1S2660 cacacatgcacatgcac       agtgacaccagcaggg
 
-## Adjustments to Bowtie2
+### Bowtie2 notes
 
-As Primersearch requires 2 primers (PrimerA and PrimerB), Bowtie2 will require 2 "primers". One way to address this is to align one "primer" sequence in bowtie2 to the genome, count 50-100bp (whatever the desired length) then take note of the desired reverse sequence to construct "PrimerB" resulting in a primer set.
+* Aligns short reads to genomes (50 up to 100 or 1000bp).
+
+* `Bowtie2` uses an FM index to index the genome which keeps the memory usage small (not as computer intesive as `PrimerSearch`)
+
+* Gives output as `SAM` format
+
+* `Bowtie2` uses local alignment  `--local` --  some nucleotides from one or both ends of the alignment can be trimmed/cut off to maximise the alignment score
+
+* `Bowtie 2` can use a paired-end alignment -- `Bowtie 2` attempts to find unpaired alignments for each sequence if the pairs do not align in a paired fashion.
+
+* `Bowtie 2` reports a spectrum of mapping qualities
+
+## Adjustments to Bowtie2 to emulate `PrimerSearch`
+
+As `Primersearch` requires 2 primers (PrimerA and PrimerB), `Bowtie2` will require 2 "primers".
+
+* One way to address this is to align one "primer" sequence in `Bowtie2` to the genome, count 50-100bp upstream (whatever the desired length) then take note of the desired reverse sequence to construct "PrimerB" resulting in a primer set.
+
+* Another way is to map all short sequences to the genome, then look in detail at which sequences are in ideal postitions as "primer pairs" -- one forward, one reverse
