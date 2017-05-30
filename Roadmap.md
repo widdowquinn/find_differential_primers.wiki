@@ -37,19 +37,42 @@ The major time bottleneck in the original script is the *in silico* hybridisatio
 
 ## Analysis procedure
 
-### Configuration file
+* The process begins with named and classified sequence inputs. At a minimum this requires a set of input (mutiple) sequence files, a unique identifier for each sequence file, and at least one classification for each file.
+* To restrict the acceptable locations for primer amplification, we can define regions within which the primers must amplify to be considered. These regions may be provided in a standard format as input (e.g. to design only to CDS regions), or generated during the pipeline run (e.g. with a gene-caller).
+* Primer pairs are designed against each input sequence file (with or without oligos) corresponding to required thermodynamic parameters.
+* *in silico* hybridisation is performed with all primer pairs against all input sequences to identify which sequences they apmplify, in principle.
+* The results of *in silico* hybridisation are used to identify primer pairs that selectively amplify only members of each classification.
+* An optional quick screen against larger databases can be applied to reduce candidate primer sets further.
 
-We are using a configuration file input format to specify the following:
+### Classified sequence inputs
 
-* identifier for input genome (string)
-* groups to which the input genome belongs (string, comma-separated values)
-* location of input genome file (path to FASTA file)
-* location of file describing features/regions we would like primers to be designed against (path to GFF file)
-* location of file describing primers designed to the genome (path to primer output file)
+We require at a minimum, for each sequence input
 
-Currently, this is defined as having five columns (in the order above) in tab-separated variable format, but we should probably move to using a JSON/YAML or other common exchange format as an alternative. The tab-separated format is easy to prepare by hand in, say, Excel, but JSON/YAML/whatever has advantages for parsing and sharing. We can write a function to generate the appropriate JSON/YAML/whatever from the old input format.
+* The location of a file containing all sequences to be considered. Multiple sequence files (e.g. draft genomes) will have sequences concatenated with a spacer.
+* A list of classes to which the input file belongs.
+* An identifier for the file that is unique in the analysis context
+
+For ease of generation, this may be defined in tab-separated tabular format:
+
+```text
+<identifier>\t<file>\t<classes>
+```
+
+We want to allow for config file checking with a command such as:
+
+```bash
+pdp.py config <config.tab> --validate 
+```
+
+However, all configuration files used as input to processes in the pipeline must be presented in JSON format. This format was chosen as it is readily serialisable, standardised, and human readable. This is intended to allow easy reconstruction of the Python data object central to the pipeline.
+
+To generate a JSON file for input to the pipeline, we implement a command such as
+
+```bash
+pdp.py config <config.tab> --to_json <config.json>
+```
+
+that produces a JSON equivalent file which can then be processed to produce the appropriate Python data object for the pipeline.
 
 * An introduction to JSON: [http://www.json.org/](http://www.json.org/)
 * Python's `json` module (built-in): [https://docs.python.org/3/library/json.html](https://docs.python.org/3/library/json.html)
-* YAML: [http://yaml.org/](http://yaml.org/)
-* PyYAML: [http://pyyaml.org/](http://pyyaml.org/)
