@@ -54,10 +54,11 @@ Each primer pair in `PrimerSearch` has a name, and 2 sequences (PrimerA and Prim
 
 ***
 
-## Adjustments to Bowtie2 to emulate PrimerSearch
+## Adjustments to emulate PrimerSearch
 
-As `Primersearch` requires 2 primers (PrimerA and PrimerB), `Bowtie2` will require 2 "primers".
+`Primersearch` requires forward and reverse primers in a file (PrimerA and PrimerB) as above with a reference genome file
+`Bowtie2` requires a fasta file (usually read data) and a reference genome file
 
-* One way to address this is to align one "primer" sequence in `Bowtie2` to the genome, count 50-100bp upstream (whatever the desired length) then take note of the desired reverse sequence to construct "PrimerB" resulting in a primer set.
+* One way to address this is to align a sequence (forward primer) using `Bowtie2` to the ref genome, count 50-100bp upstream (whatever the desired length) then take note of the desired reverse sequence to construct "PrimerB" resulting in a primer set.
 
-* Another way is to map all short sequences to the genome, then look in detail at which sequences are in ideal postitions as "primer pairs" -- one forward, one reverse
+* Another way is to map all short sequences to the genome, then look in detail at which sequences are in ideal postitions as "primer pairs" -- one forward, one reverse (looking at coverage of the ref genome)
