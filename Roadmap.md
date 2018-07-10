@@ -135,3 +135,17 @@ This class will store metadata and locations of datafiles for a single input.
 * `regions`: file defining regions to be included/excluded in primer design (path)
 * `primers`: file containing predicted primer information in JSON format (path)
 
+### How should we filter out features to restrict primer design locations?
+
+The prodigal results generated in an early step are not being used for primer design by the package. They are currently kept in a generic `features` field that points to a GFF file (that could store any feature set), and could be handled in a `pdp.py filter` step, implemented as `pdp.py filter <INCONFIG> <OUTCONFIG>`, with optional `-–excludefeatures` (where
+the default is to use the features to positively select regions from the input genome, the `-–excludefeatures` flag would choose the inversion of that feature set).
+
+Applying `pdp.py filter` after primer design would only reduce the total number of primers carried forward, and not force design of primers only to selected regions. Therefore, we would need to apply the filter prior to primer design, generating a new sequence for each filtering region that would be stitched to generate a new ’input genome’ for primer design.
+
+The filtered sequence could be carried forward in the ’seqfile’ field except that we want to run primersearch against the original genomes; therefore we should carry forward a link to the sequence in a new field, maybe `filtered_seqfile`.
+We’d want suitably long `N`s to separate each filter region, so an argument to specify the number (default 250?) like `-–spacerlen N` would be useful.
+
+This could be handled in new subcommands, specific to the kind of filtering being performed: e.g. `pdp.py cdsfilter`, where
+both the prodigal `genecall` step and filtering of the genome are combined to modify the config file. A similar command, such as `igrfilter` could be created, where the `prodigal` predictions are used to identify intergenic regions, and regions chosen that include these, plus some of the flanking gene for that region (with an argument such as `-–flanklen N` to decide how much of the gene to incorporate)
+
+Alternatively, the `pdp.py filter` command could have flags like `-–prodigal` or `-–igr` to direct the action of the filter (or an `-–inplace` option so that custom GFF files could be used), but now the `filtered_seqfile` field will be created for the next config file to go on to the next step, and the filter would require to be explicitly used with a `--filter` flag, such as `pdp.py eprimer3 --filter <INCONFIG> <OUTCONFIG>`.
