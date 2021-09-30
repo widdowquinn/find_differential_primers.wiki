@@ -13,7 +13,7 @@ The `PrimerSearch` step in the `diagnostic_primers` pipeline is very lengthy. To
 `PrimerSearch` will only report "matches" if both primers in the pair have a match in opposite orientations.
 -- we will need to address this in `Bowtie2` to try and get similar/the same results.
 
-Each primer pair in `PrimerSearch` has a name, and 2 sequences (PrimerA and PrimerB). If PrimerA is aligned to the forward strand, PrimerB is then aligned to the reverse strand. The process is also reversed (PrimerB with the forward strand follwed by PrimerA with the forward strand) to get **all possible amplified regions**.
+Each primer pair in `PrimerSearch` has a name, and 2 sequences (PrimerA and PrimerB). If PrimerA is aligned to the forward strand, PrimerB is then aligned to the reverse strand. The process is also reversed (PrimerB with the forward strand followed by PrimerA with the forward strand) to get **all possible amplified regions**.
 
     #This is my primer file (name, PrimerA, PrimerB)
     D1S243  cacacaggctcacatgcc      gctccagcgtcatggact
@@ -31,7 +31,7 @@ Each primer pair in `PrimerSearch` has a name, and 2 sequences (PrimerA and Prim
 
 * Aligns short reads to genomes (50 up to 100 or 1000bp).
 
-* `Bowtie2` uses an FM index to index the genome which keeps the memory usage small (not as computer intesive as `PrimerSearch`)
+* `Bowtie2` uses an FM index to index the genome which keeps the memory usage small (not as computer intensive as `PrimerSearch`)
 
 * Gives output as `SAM` format
 
@@ -62,4 +62,4 @@ Each primer pair in `PrimerSearch` has a name, and 2 sequences (PrimerA and Prim
 
 * One way to address this is to align a sequence (forward primer) using `Bowtie2` to the ref genome, count 50-100bp upstream (whatever the desired length) then take note of the desired reverse sequence to construct "PrimerB" resulting in a primer set.
 
-* Another way is to map all short sequences to the genome, then look in detail at which sequences are in ideal postitions as "primer pairs" -- one forward, one reverse (looking at coverage of the ref genome)
+* Another way is to map all short sequences to the genome, then look in detail at which sequences are in ideal positions as "primer pairs" -- one forward, one reverse (looking at coverage of the ref genome)
